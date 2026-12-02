@@ -200,7 +200,6 @@ export function EmployeeCreateWizard() {
     }
     if (s === 3) {
       if (!form.departmentId) return "القسم مطلوب"
-      if (!form.managerId) return "المدير المباشر مطلوب"
       if (!form.position.trim()) return "المسمى الوظيفي مطلوب"
       if (!form.contractDurationYears.trim()) return "مدة العقد مطلوبة"
       if (!form.hireDate) return "تاريخ التعيين مطلوب"
@@ -816,19 +815,30 @@ function StepJob({
             placeholder="اختر القسم الفرعي..."
           />
         </Field>
-        <Field label="المدير المباشر" required>
-          <Combobox
-            value={form.managerId}
-            onValueChange={(v) => patch("managerId", v)}
-            queryKey="employee-create-managers"
-            fetchFn={(params) =>
-              fetchEmployeeOptions({ ...params, managersOnly: true })
-            }
-            fetchItemFn={fetchEmployeeOption}
-            placeholder="اختر أو ادخل اسم المدير..."
-            emptyText="لا يوجد مديرين — عيّن رتبة قائد فريق أو مدير قسم لموظفين أولاً"
-            className="h-10!"
-          />
+        <Field label="المدير المباشر (اختياري)">
+          <div className="space-y-1.5">
+            <Combobox
+              value={form.managerId}
+              onValueChange={(v) => patch("managerId", v)}
+              queryKey="employee-create-managers"
+              fetchFn={(params) =>
+                fetchEmployeeOptions({ ...params, managersOnly: true })
+              }
+              fetchItemFn={fetchEmployeeOption}
+              placeholder="بدون مدير مباشر (يمكنك الاختيار لاحقاً)"
+              emptyText="لا يوجد مديرون بعد — يمكنك ترك هذا الحقل فارغاً وإضافة أول موظف أو مدير قسم"
+              className="h-10!"
+            />
+            {form.managerId ? (
+              <button
+                type="button"
+                onClick={() => patch("managerId", "")}
+                className="text-xs text-muted-foreground hover:text-foreground"
+              >
+                مسح المدير المباشر (بدون مدير)
+              </button>
+            ) : null}
+          </div>
         </Field>
         <Field label="المسمى الوظيفي" required>
           <Input

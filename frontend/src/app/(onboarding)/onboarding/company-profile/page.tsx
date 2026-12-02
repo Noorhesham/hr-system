@@ -45,7 +45,9 @@ type CompanyProfileValues = z.infer<typeof companyProfileSchema>
 export default function OnboardingCompanyProfilePage() {
   const router = useRouter()
   const { status, user } = useAuth()
-  const draft = getOnboardingDraft().company
+  const initialDraft = React.useMemo(() => getOnboardingDraft(), [])
+  const draft = initialDraft.company
+  const isAuthenticatedUser = status === "authenticated" || user != null
   const [logoUrl, setLogoUrl] = React.useState<string | null>(
     draft?.logoUrl ?? null,
   )
@@ -61,6 +63,41 @@ export default function OnboardingCompanyProfilePage() {
     },
     mode: "onChange",
   })
+
+  // Hydrate existing company profile for authenticated users revisiting this step
+  React.useEffect(() => {
+    if (!isAuthenticatedUser) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const company = await apiFetch<{
+          name?: string | null
+          website?: string | null
+          industry?: string | null
+          logoUrl?: string | null
+        }>("/company")
+        if (cancelled) return
+        if (company.name && !form.getValues("companyName")) {
+          form.setValue("companyName", company.name, { shouldValidate: true })
+        }
+        if (company.website && !form.getValues("website")) {
+          form.setValue("website", company.website, { shouldValidate: true })
+        }
+        if (company.industry && !form.getValues("industry")) {
+          form.setValue("industry", company.industry, { shouldValidate: true })
+        }
+        if (company.logoUrl && !logoUrl) {
+          setLogoUrl(company.logoUrl)
+        }
+      } catch {
+        // Keep local draft values if fetch fails
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hydrate once when authenticated
+  }, [isAuthenticatedUser])
 
   async function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -237,6 +274,10 @@ export default function OnboardingCompanyProfilePage() {
 
           <OnboardingFooter
             onBack={() => {
+              if (isAuthenticatedUser) {
+                router.push("/onboarding/pricing")
+                return
+              }
               setLocalOnboardingStep("welcome")
               router.push("/onboarding/welcome")
             }}

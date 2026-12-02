@@ -65,13 +65,14 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 export default function OnboardingAdminAccountPage() {
   const router = useRouter()
   const { register, login, user, status } = useAuth()
-  const draft = getOnboardingDraft()
+  const draft = React.useMemo(() => getOnboardingDraft(), [])
   const [twoFactorEnabled, setTwoFactorEnabled] = React.useState(true)
   const [agreedToTerms, setAgreedToTerms] = React.useState(false)
   const [pending, setPending] = React.useState(false)
 
   // Redirect if already authenticated or registered
   React.useEffect(() => {
+    if (status === "loading") return
     if (status === "authenticated" || user != null || draft.registered) {
       router.replace("/onboarding/pricing")
       return
@@ -79,7 +80,7 @@ export default function OnboardingAdminAccountPage() {
     if (!draft.company?.companyName) {
       router.replace("/onboarding/company-profile")
     }
-  }, [status, user, draft.registered, draft.company?.companyName, router])
+  }, [status, user, draft, router])
 
   const form = useForm<AdminAccountValues>({
     resolver: zodResolver(adminAccountSchema),

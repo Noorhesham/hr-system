@@ -523,8 +523,8 @@ export class PayrollService {
   }
 
   /**
-   * Saudi WPS-style CSV (simplified bank file):
-   * EmployeeName,BankAccountPlaceholder,Amount,Currency,EstablishmentNumber,Month,Year
+   * Saudi WPS-style CSV (bank transfer file):
+   * EmployeeName,IBAN,BankName,NetSalary,Currency,EstablishmentNumber,Month,Year,CompanyName
    */
   async exportWps(companyId: string, id: string): Promise<{
     filename: string;
@@ -536,7 +536,9 @@ export class PayrollService {
       include: {
         company: { select: { establishmentNumber: true, name: true } },
         payrollSlips: {
-          include: { employee: { select: { name: true } } },
+          include: {
+            employee: { select: { name: true, iban: true, bankName: true } },
+          },
           orderBy: { employee: { name: 'asc' } },
         },
       },
@@ -555,13 +557,15 @@ export class PayrollService {
 
     const est = cycle.company.establishmentNumber ?? 'UNKNOWN';
     const header =
-      'EmployeeName,NetSalary,Currency,EstablishmentNumber,Month,Year,CompanyName';
+      'EmployeeName,IBAN,BankName,NetSalary,Currency,EstablishmentNumber,Month,Year,CompanyName';
     const rows = cycle.payrollSlips.map((s) => {
       const name = csvEscape(s.employee.name);
+      const iban = csvEscape(s.employee.iban ?? '');
+      const bankName = csvEscape(s.employee.bankName ?? '');
       const company = csvEscape(cycle.company.name);
-      return `${name},${s.netSalary.toFixed(2)},SAR,${est},${cycle.month},${cycle.year},${company}`;
+      return `${name},${iban},${bankName},${s.netSalary.toFixed(2)},SAR,${est},${cycle.month},${cycle.year},${company}`;
     });
-    const body = [header, ...rows].join('\n') + '\n';
+    const body = '\uFEFF' + [header, ...rows].join('\n') + '\n';
     const filename = `WPS_${est}_${cycle.year}${String(cycle.month).padStart(2, '0')}.csv`;
     return { filename, contentType: 'text/csv; charset=utf-8', body };
   }

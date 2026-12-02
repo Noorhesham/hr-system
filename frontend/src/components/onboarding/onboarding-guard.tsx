@@ -85,6 +85,12 @@ export function OnboardingGuard({ children }: { children: React.ReactNode }) {
       if (user.onboardingStep != null && dbRoute) {
         const allowed = allowedPostAuthStep(dbRoute, local) ?? dbRoute
 
+        // Allow revisiting company-profile to complete/edit company details,
+        // while keeping welcome and admin-account (registration) blocked.
+        if (current === "company-profile") {
+          setReady(true)
+          return
+        }
         if (isPreAuthStep(current)) {
           router.replace(routeForStep(allowed))
           return

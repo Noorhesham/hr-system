@@ -21,6 +21,7 @@ export type EmployeeDetail = {
   gosiNumber: string | null
   managerId: string | null
   managerName: string | null
+  directReportsCount?: number
   jobRank: JobRank
   workLocation: WorkLocation
   contractDurationYears: number | null

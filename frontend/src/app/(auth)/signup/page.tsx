@@ -15,7 +15,10 @@ import { FormInput } from "@/components/form"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { AuthFormShell } from "@/components/auth/auth-form-shell"
-import { patchOnboardingDraft } from "@/lib/onboarding/draft"
+import {
+  patchOnboardingDraft,
+  setLocalOnboardingStep,
+} from "@/lib/onboarding/draft"
 
 const signupSchema = z
   .object({
@@ -123,9 +126,10 @@ export default function SignupPage() {
         },
         registered: true,
       })
+      setLocalOnboardingStep("pricing")
 
       toast.success("تم إنشاء الحساب بنجاح! مرحبًا بك في جاهز")
-      router.push("/onboarding/pricing")
+      router.replace("/onboarding/pricing")
     } catch (err: unknown) {
       let message = "تعذر إنشاء الحساب، يرجى المحاولة مرة أخرى."
       if (err instanceof Error) {

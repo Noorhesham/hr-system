@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import {
   DownloadIcon,
   EllipsisIcon,
@@ -108,7 +109,9 @@ function arabicInitials(name: string): string {
   return name.slice(0, 2) || "؟"
 }
 
-export default function EmployeesPage() {
+function EmployeesPageContent() {
+  const searchParams = useSearchParams()
+  const urlSearch = searchParams.get("search") ?? ""
   const [rows, setRows] = React.useState<EmployeeRow[]>([])
   const [meta, setMeta] = React.useState<PageMeta | null>(null)
   const [loading, setLoading] = React.useState(true)
@@ -125,6 +128,12 @@ export default function EmployeesPage() {
     id: string
     name: string
   } | null>(null)
+
+  React.useEffect(() => {
+    if (urlSearch) {
+      setSearch(urlSearch)
+    }
+  }, [urlSearch, setSearch])
 
   React.useEffect(() => {
     setPage(1)
@@ -566,5 +575,13 @@ export default function EmployeesPage() {
         onConfirm={confirmSingleDelete}
       />
     </>
+  )
+}
+
+export default function EmployeesPage() {
+  return (
+    <React.Suspense fallback={null}>
+      <EmployeesPageContent />
+    </React.Suspense>
   )
 }

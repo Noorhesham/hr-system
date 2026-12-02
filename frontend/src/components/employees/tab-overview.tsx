@@ -17,7 +17,6 @@ import {
   type LeaveRow,
   type PayrollSlipRow,
 } from "@/components/employees/types"
-import { useAuth } from "@/hooks/use-auth"
 import { cn } from "@/lib/utils"
 
 type TabOverviewProps = {
@@ -82,12 +81,8 @@ export function TabOverview({
   leaves,
   slips = [],
 }: TabOverviewProps) {
-  const { user } = useAuth()
-  const managerName =
-    employee.managerName?.trim() ||
-    user?.fullName?.trim() ||
-    user?.email?.split("@")[0] ||
-    "—"
+  const managerName = employee.managerName?.trim() || "بدون مدير مباشر"
+  const directReportsCount = employee.directReportsCount ?? 0
 
   const year = new Date().getFullYear()
   const approvedDaysThisYear = leaves
@@ -98,7 +93,7 @@ export function TabOverview({
     )
     .reduce((sum, l) => sum + l.days, 0)
   const leaveBalance = Math.max(0, ANNUAL_LEAVE_DAYS - approvedDaysThisYear)
-  const yearsExact = serviceYearsExact(employee.createdAt)
+  const yearsExact = serviceYearsExact(employee.hireDate ?? employee.createdAt)
   const activity = buildActivity(employee, leaves, slips)
 
   const kpis = [
@@ -119,11 +114,14 @@ export function TabOverview({
     },
     {
       label: "المرؤوسون المباشرون",
-      value: "0",
-      unit: null as string | null,
+      value: String(directReportsCount),
+      unit: directReportsCount > 0 ? "موظف" : (null as string | null),
       icon: UsersIcon,
       iconClass: "bg-violet-100 text-violet-600",
-      hint: "هذا الموظف لا يشرف على أحد حالياً",
+      hint:
+        directReportsCount > 0
+          ? `يشرف على ${directReportsCount} موظف بشكل مباشر`
+          : "هذا الموظف لا يشرف على أحد حالياً",
     },
   ]
 

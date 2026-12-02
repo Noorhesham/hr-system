@@ -389,6 +389,7 @@ export class EmployeeService {
         },
         user: { select: { email: true, phone: true } },
         manager: { select: { id: true, name: true } },
+        _count: { select: { directReports: true } },
         leaveRequests: {
           where: {
             status: LeaveStatus.APPROVED,
@@ -454,6 +455,7 @@ export class EmployeeService {
       phone: employee.user?.phone ?? null,
       managerId: employee.manager?.id ?? null,
       managerName: employee.manager?.name ?? null,
+      directReportsCount: employee._count.directReports,
       contractDurationYears: employee.contractDurationYears?.toNumber() ?? null,
       accountStatus,
       onLeave,
